@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Создание пользователя{% endblock %}
+{% block content %}
+<h1>Создание учётной записи</h1>
+<div class="card" style="max-width:700px">
+    <form method="POST">
+        <div class="form-group">
+            <label for="username">Логин *</label>
+            <input type="text" id="username" name="username"
+                   class="form-control" required pattern="[A-Za-z0-9_]+">
+        </div>
+        <div class="form-group">
+            <label for="password">Пароль *</label>
+            <input type="password" id="password" name="password"
+                   class="form-control" required minlength="8">
+            <small class="text-muted">Не менее 8 символов</small>
+        </div>
+        <div class="form-group">
+            <label for="full_name">ФИО *</label>
+            <input type="text" id="full_name" name="full_name"
+                   class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="role">Роль *</label>
+            <select id="role" name="role" class="form-control" required>
+                {% for code, name in roles.items() %}
+                <option value="{{ code }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="department">Подразделение</label>
+            <input type="text" id="department" name="department"
+                   class="form-control">
+        </div>
+        <div class="form-group">
+            <label for="email">Электронная почта</label>
+            <input type="email" id="email" name="email"
+                   class="form-control">
+        </div>
+        <div class="d-flex">
+            <button type="submit" class="btn btn-primary">Создать</button>
+            <a href="{{ url_for('users_list') }}" class="btn btn-secondary">
+                Отмена
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

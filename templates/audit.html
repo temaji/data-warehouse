@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Журнал аудита{% endblock %}
+{% block content %}
+<h1>Журнал аудита безопасности</h1>
+<p class="text-muted">Все действия пользователей с фиксацией результата
+   (последние 200 записей)</p>
+
+<div class="card">
+    <form method="GET" class="d-flex" style="gap:15px; align-items:end">
+        <div class="form-group" style="margin-bottom:0; flex:1">
+            <label for="action">Тип действия</label>
+            <select id="action" name="action" class="form-control">
+                <option value="">— все действия —</option>
+                {% for act in actions %}
+                <option value="{{ act }}"
+                    {% if act == filter_action %}selected{% endif %}>
+                    {{ act }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0; flex:1">
+            <label for="result">Результат</label>
+            <select id="result" name="result" class="form-control">
+                <option value="">— все результаты —</option>
+                <option value="SUCCESS"
+                    {% if filter_result == 'SUCCESS' %}selected{% endif %}>
+                    Успешные
+                </option>
+                <option value="DENIED"
+                    {% if filter_result == 'DENIED' %}selected{% endif %}>
+                    Отказы
+                </option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Применить</button>
+        <a href="{{ url_for('audit_log_view') }}" class="btn btn-secondary">
+            Сбросить
+        </a>
+    </form>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Время</th>
+            <th>Пользователь</th>
+            <th>Действие</th>
+            <th>Объект</th>
+            <th>Детали</th>
+            <th>IP-адрес</th>
+            <th>Результат</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for log in logs %}
+        <tr>
+            <td class="text-muted">{{ log.timestamp[:19] }}</td>
+            <td>{{ log.username or '—' }}</td>
+            <td><code style="font-size:12px">{{ log.action }}</code></td>
+            <td>{{ log.object_type or '—' }}{% if log.object_id %} #{{ log.object_id }}{% endif %}</td>
+            <td style="max-width:300px">{{ log.details or '—' }}</td>
+            <td><code style="font-size:12px">{{ log.ip_address or '—' }}</code></td>
+            <td class="audit-result-{{ log.result }}">
+                {% if log.result == 'SUCCESS' %}
+                    <span class="badge badge-success">Успех</span>
+                {% else %}
+                    <span class="badge badge-danger">Отказ</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

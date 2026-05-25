@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Авторизация — Защищённое хранилище данных{% endblock %}
+{% block content %}
+<div class="login-container">
+    <div class="login-header">
+        <h1>🛡️ Защищённое хранилище</h1>
+        <p>Промышленная система управления данными</p>
+    </div>
+    <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+            <label for="username">Имя пользователя</label>
+            <input type="text" id="username" name="username"
+                   class="form-control" required autofocus>
+        </div>
+        <div class="form-group">
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password"
+                   class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary"
+                style="width:100%; padding:11px;">Войти в систему</button>
+    </form>
+
+    <div class="login-demo">
+        <strong>Демонстрационные учётные записи:</strong>
+        <div>Администратор: <code>admin</code> / <code>Admin123!</code></div>
+        <div>Инженер: <code>engineer1</code> / <code>Engineer123!</code></div>
+        <div>Оператор: <code>operator1</code> / <code>Operator123!</code></div>
+    </div>
+</div>
+{% endblock %}

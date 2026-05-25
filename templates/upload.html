@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Загрузка файла{% endblock %}
+{% block content %}
+<h1>Загрузка файла в хранилище</h1>
+<p class="text-muted">Файл будет автоматически зашифрован
+   алгоритмом AES перед сохранением</p>
+
+<div class="card" style="max-width:700px">
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="file">Файл *</label>
+            <input type="file" id="file" name="file"
+                   class="form-control" required>
+            <small class="text-muted">
+                Допустимые форматы: txt, pdf, doc, docx, xls, xlsx, csv,
+                jpg, png, dwg, zip. Максимальный размер — 50 МБ.
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Категория данных</label>
+            <select id="category" name="category" class="form-control">
+                <option value="Техническая документация">
+                    Техническая документация</option>
+                <option value="Производственные отчёты">
+                    Производственные отчёты</option>
+                <option value="Чертежи и схемы">Чертежи и схемы</option>
+                <option value="Финансовая отчётность">
+                    Финансовая отчётность</option>
+                <option value="Регламенты">Регламенты</option>
+                <option value="Прочее">Прочее</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="security_level">Уровень конфиденциальности *</label>
+            <select id="security_level" name="security_level"
+                    class="form-control" required>
+                {% for level, name in security_levels.items() %}
+                    {% if level <= max_level %}
+                    <option value="{{ level }}">{{ name }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+            <small class="text-muted">
+                Доступны уровни в пределах вашего допуска
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Описание</label>
+            <textarea id="description" name="description"
+                      class="form-control"
+                      placeholder="Краткое описание содержимого файла..."></textarea>
+        </div>
+
+        <div class="d-flex">
+            <button type="submit" class="btn btn-primary">
+                Загрузить и зашифровать
+            </button>
+            <a href="{{ url_for('files_list') }}" class="btn btn-secondary">
+                Отмена
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

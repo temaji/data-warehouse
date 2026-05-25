@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Файлы хранилища{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Файлы хранилища</h1>
+        <p class="text-muted">Файлы доступны согласно вашему уровню допуска</p>
+    </div>
+    {% if permissions.can_upload %}
+    <a href="{{ url_for('upload_file') }}" class="btn btn-primary">
+        ⬆ Загрузить файл
+    </a>
+    {% endif %}
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Имя файла</th>
+            <th>Категория</th>
+            <th>Уровень доступа</th>
+            <th>Размер</th>
+            <th>Загрузил</th>
+            <th>Дата</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for file in files %}
+        <tr>
+            <td class="file-name">{{ file.original_name }}</td>
+            <td>{{ file.category or '—' }}</td>
+            <td>
+                <span class="badge badge-level-{{ file.security_level }}">
+                    {{ security_levels[file.security_level] }}
+                </span>
+            </td>
+            <td>{{ (file.size / 1024) | round(1) }} КБ</td>
+            <td>{{ file.uploader_name or '—' }}</td>
+            <td class="text-muted">{{ file.uploaded_at[:16] }}</td>
+            <td>
+                <div class="d-flex">
+                    <a href="{{ url_for('download_file', file_id=file.id) }}"
+                       class="btn btn-primary btn-sm">Скачать</a>
+                    {% if permissions.can_delete %}
+                    <form method="POST"
+                          action="{{ url_for('delete_file', file_id=file.id) }}"
+                          style="display:inline"
+                          onsubmit="return confirm('Удалить файл «{{ file.original_name }}»?')">
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            Удалить
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted">
+            В хранилище пока нет доступных файлов</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Информационная панель{% endblock %}
+{% block content %}
+<h1>Информационная панель</h1>
+<p class="text-muted">Обзор состояния системы безопасности хранилища данных</p>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Доступно файлов</div>
+        <div class="stat-value">{{ total_files }}</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-label">Активных пользователей</div>
+        <div class="stat-value">{{ total_users }}</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="stat-label">Событий за сутки</div>
+        <div class="stat-value">{{ recent_events }}</div>
+    </div>
+    <div class="stat-card danger">
+        <div class="stat-label">Отказов в доступе (неделя)</div>
+        <div class="stat-value">{{ denied_events }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Последние действия в системе</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Время</th>
+                <th>Пользователь</th>
+                <th>Действие</th>
+                <th>Описание</th>
+                <th>Результат</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for action in recent_actions %}
+            <tr>
+                <td class="text-muted">{{ action.timestamp[:19] }}</td>
+                <td>{{ action.username or '—' }}</td>
+                <td><code style="font-size:12px">{{ action.action }}</code></td>
+                <td>{{ action.details or '—' }}</td>
+                <td>
+                    {% if action.result == 'SUCCESS' %}
+                        <span class="badge badge-success">Успех</span>
+                    {% else %}
+                        <span class="badge badge-danger">Отказ</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted">
+                Нет записей в журнале</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
